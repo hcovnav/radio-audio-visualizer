@@ -1,0 +1,28 @@
+{
+  "name": "radio-audio-visualizer",
+  "version": "1.0.0",
+  "description": "A circular audio visualizer for a radio channel stream built with Electron and the HTML5 Canvas API.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hcovnav/radio-audio-visualizer"
+  },
+  "keywords": [
+    "electron",
+    "audio-visualizer",
+    "canvas",
+    "web-audio-api",
+    "radio"
+  ],
+  "author": "Syed Naveed Hasan",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^41.7.1",
+    "electron-packager": "^17.1.2"
+  }
+}

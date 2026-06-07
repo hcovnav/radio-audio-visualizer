@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Circular Audio Visualizer</title>
+    <style>
+        body { 
+            margin: 0; 
+            background-color: #111; 
+            overflow: hidden; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            flex-direction: column; 
+        }
+        canvas { display: block; }
+        #controls { 
+            position: absolute; 
+            top: 20px; 
+            z-index: 10; 
+            color: white; 
+            font-family: sans-serif; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="controls">
+        <audio id="audio" controls crossorigin="anonymous" src="https://listen-lycaradio.sharp-stream.com/1458.mp3"></audio>
+    </div>
+    
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const audio = document.getElementById('audio');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let audioCtx, analyser, dataArray, bufferLength;
+        let isInitialized = false;
+
+        audio.addEventListener('play', () => {
+            if (!isInitialized) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioCtx.createAnalyser();
+                
+                const source = audioCtx.createMediaElementSource(audio);
+                source.connect(analyser);
+                analyser.connect(audioCtx.destination);
+
+                analyser.fftSize = 256; 
+                bufferLength = analyser.frequencyBinCount;
+                dataArray = new Uint8Array(bufferLength);
+                
+                isInitialized = true;
+                draw();
+            }
+        });
+
+        let rotation = 0;
+
+        const draw = () => {
+            requestAnimationFrame(draw);
+
+            analyser.getByteFrequencyData(dataArray);
+
+            ctx.fillStyle = 'rgba(17, 17, 17, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 150; 
+
+            rotation += 0.005;
+            ctx.lineWidth = 4;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const angle = (i / bufferLength) * Math.PI * 2 + rotation; 
+                const barHeight = dataArray[i];
+
+                const startX = centerX + Math.cos(angle) * radius;
+                const startY = centerY + Math.sin(angle) * radius;
+
+                const endX = centerX + Math.cos(angle) * (radius + barHeight);
+                const endY = centerY + Math.sin(angle) * (radius + barHeight);
+
+                const hue = i * 2; 
+                ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+            }
+        };
+    </script>
+</body>
+</html>
