@@ -26,7 +26,7 @@ Ensure you have Node.js and npm installed on your system.
    cd radio-audio-visualizer
 
 3. Install the dependencies:
-   npm install
+   npm install electron --save-dev
 
 ## Usage
 
